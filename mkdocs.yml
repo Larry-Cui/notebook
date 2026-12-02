@@ -362,3 +362,4 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
   # - https://unpkg.com/leaflet@1.9.4/dist/leaflet.js
   - assets/js/pic-selector.js
+  - assets/js/autonumber.js
