@@ -252,6 +252,7 @@ nav:
 
 theme:
   name: material
+  custom_dir: overrides
 
   palette:
     # Palette toggle for automatic mode
@@ -319,6 +320,7 @@ plugins:
   - blog:
       draft_on_serve: false
       post_date_format: full
+  #   - social
   - search
   - tags
 
@@ -363,3 +365,6 @@ extra_javascript:
   # - https://unpkg.com/leaflet@1.9.4/dist/leaflet.js
   - assets/js/pic-selector.js
   - assets/js/autonumber.js
+
+hooks:
+  - hooks/social_image.py

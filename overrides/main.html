@@ -1,0 +1,10 @@
+{% extends "base.html" %} {% block extrahead %} {{ super() }} {% if page and
+page.meta.social_image %}
+<meta property="og:type" content="article" />
+<meta property="og:title" content="{{ page.title | e }}" />
+<meta property="og:url" content="{{ page.canonical_url | e }}" />
+<meta property="og:image" content="{{ page.meta.social_image | e }}" />
+
+{% if page.meta.description %}
+<meta property="og:description" content="{{ page.meta.description | e }}" />
+{% endif %} {% endif %} {% endblock %}

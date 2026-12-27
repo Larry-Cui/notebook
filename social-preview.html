@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Social Card Preview</title>
+
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+
+			body {
+				font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+				background: #f3f4f6;
+				color: #202124;
+				max-width: 760px;
+				margin: 40px auto;
+				padding: 20px;
+			}
+
+			h1 {
+				font-size: 26px;
+			}
+
+			textarea {
+				width: 100%;
+				height: 130px;
+				padding: 14px;
+				border: 1px solid #ccc;
+				border-radius: 10px;
+				resize: vertical;
+			}
+
+			button {
+				background: #008069;
+				color: white;
+				border: none;
+				border-radius: 8px;
+				padding: 12px 20px;
+				font-size: 15px;
+				cursor: pointer;
+				margin: 12px 5px 12px 0;
+			}
+
+			button:hover {
+				background: #006b58;
+			}
+
+			.chat {
+				background: #efeae2;
+				padding: 28px;
+				border-radius: 14px;
+				margin-top: 20px;
+			}
+
+			.message {
+				max-width: 360px;
+				background: #d9fdd3;
+				padding: 5px;
+				border-radius: 12px;
+				margin-left: auto;
+				box-shadow: 0 1px 3px #0002;
+			}
+
+			.card {
+				background: #cfeec7;
+				border-radius: 9px;
+				overflow: hidden;
+			}
+
+			.card img {
+				width: 100%;
+				aspect-ratio: 1.91 / 1;
+				object-fit: cover;
+				display: block;
+			}
+
+			.details {
+				padding: 12px;
+			}
+
+			.title {
+				font-size: 16px;
+				font-weight: 600;
+				margin-bottom: 6px;
+			}
+
+			.description {
+				font-size: 14px;
+				opacity: 0.8;
+				margin-bottom: 6px;
+			}
+
+			.domain {
+				font-size: 13px;
+				opacity: 0.65;
+			}
+
+			.link {
+				color: #027eb5;
+				font-size: 14px;
+				padding: 8px;
+				overflow-wrap: anywhere;
+			}
+
+			.dark {
+				background: #0b141a;
+			}
+
+			.dark .message {
+				background: #005c4b;
+				color: white;
+			}
+
+			.dark .card {
+				background: #025144;
+			}
+
+			.dark .link {
+				color: #53bdeb;
+			}
+
+			.diagnostics {
+				background: white;
+				padding: 20px;
+				border-radius: 12px;
+				margin-top: 20px;
+				font-size: 14px;
+				overflow-wrap: anywhere;
+				line-height: 1.7;
+			}
+
+			#photo[hidden] {
+				display: none;
+			}
+		</style>
+	</head>
+
+	<body>
+		<h1>Social Card Preview</h1>
+
+		<p>Paste your article's HTML page source below.</p>
+
+		<textarea id="source" placeholder="Paste HTML source here..."></textarea>
+
+		<button onclick="preview()">Generate Preview</button>
+
+		<button onclick="toggleDark()">Light / Dark</button>
+
+		<h2>WhatsApp Preview</h2>
+
+		<div class="chat" id="chat">
+			<div class="message">
+				<div class="card">
+					<img id="photo" alt="Article photograph" hidden />
+
+					<div class="details">
+						<div class="title" id="title">Article title</div>
+						<div class="description" id="description"></div>
+						<div class="domain" id="domain">paralegal.netlify.app</div>
+					</div>
+				</div>
+
+				<div class="link" id="link"></div>
+			</div>
+		</div>
+
+		<div class="diagnostics">
+			<h3>Open Graph Diagnostics</h3>
+			<div id="results">Waiting for HTML source...</div>
+			<div id="imageStatus"></div>
+		</div>
+
+		<script>
+			const get = (id) => document.getElementById(id);
+
+			function toggleDark() {
+				get("chat").classList.toggle("dark");
+			}
+
+			function preview() {
+				const source = get("source").value;
+
+				if (!source.trim()) {
+					alert("Please paste your HTML source first.");
+					return;
+				}
+
+				const template = document.createElement("template");
+				template.innerHTML = source;
+
+				const doc = template.content;
+
+				function meta(property) {
+					return (
+						doc
+							.querySelector(`meta[property="${property}"]`)
+							?.getAttribute("content") || ""
+					);
+				}
+
+				const title = meta("og:title");
+				const image = meta("og:image");
+				const description = meta("og:description");
+				const url = meta("og:url");
+
+				get("title").textContent = title || "Missing title";
+				get("description").textContent = description;
+
+				const domain = "paralegal.netlify.app";
+
+				get("domain").textContent = domain;
+
+				try {
+					const article = new URL(url);
+
+					get("link").textContent =
+						"https://" + domain + decodeURI(article.pathname);
+				} catch {
+					get("link").textContent = url || "Missing URL";
+				}
+
+				const photo = get("photo");
+
+				photo.hidden = true;
+				photo.removeAttribute("src");
+				get("imageStatus").textContent = "";
+
+				if (image) {
+					try {
+						const imageURL = new URL(image);
+
+						// Load the photograph from the local MkDocs server.
+						const localImage = "http://127.0.0.1:8000" + imageURL.pathname;
+
+						photo.onload = () => {
+							photo.hidden = false;
+
+							get("imageStatus").textContent =
+								"✅ Image loaded: " +
+								photo.naturalWidth +
+								" × " +
+								photo.naturalHeight +
+								" pixels";
+						};
+
+						photo.onerror = () => {
+							photo.hidden = true;
+
+							get("imageStatus").textContent =
+								"❌ Cannot load image. Check mkdocs serve.";
+						};
+
+						photo.src = localImage;
+					} catch {
+						get("imageStatus").textContent = "❌ Invalid image URL";
+					}
+				}
+
+				const results = get("results");
+				results.replaceChildren();
+
+				const properties = [
+					"og:title",
+					"og:image",
+					"og:description",
+					"og:url",
+					"og:type",
+				];
+
+				for (const property of properties) {
+					const value = meta(property);
+					const row = document.createElement("p");
+
+					row.textContent =
+						(value ? "✅ " : "⚠️ ") + property + " — " + (value || "Missing");
+
+					results.appendChild(row);
+				}
+
+				const imageCount = doc.querySelectorAll(
+					'meta[property="og:image"]',
+				).length;
+
+				if (imageCount > 1) {
+					const warning = document.createElement("p");
+
+					warning.textContent = "⚠️ Multiple og:image tags detected.";
+
+					results.appendChild(warning);
+				}
+			}
+		</script>
+	</body>
+</html>
