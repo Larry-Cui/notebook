@@ -2,7 +2,7 @@
 title: 如何在网页中嵌入google照片库链接
 date: 2022-06-23
 categories: 
-  - IT大杂烩
+  - 学习笔记
 tags:
   - IT
   - Study
